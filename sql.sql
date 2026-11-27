@@ -7,7 +7,8 @@ USE sqlbase;
 CREATE TABLE utilisateur (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     identifiant VARCHAR(50) NOT NULL UNIQUE,
-    mot_de_passe VARCHAR(255) NOT NULL
+    mdp_hash VARCHAR(255) NOT NULL,
+    date_inscription TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE liste (
@@ -31,8 +32,9 @@ CREATE TABLE tache (
         ON DELETE CASCADE
 );
 
-INSERT INTO utilisateur (identifiant, mot_de_passe) VALUES ('admin', 'admin');
-INSERT INTO utilisateur (identifiant, mot_de_passe) VALUES ('admin1', 'admin1');
+INSERT INTO utilisateur (identifiant, mdp_hash) VALUES
+    ('admin', '$2y$12$lOQWGy9BudNHY1Mr3PRJP.l6jPLfLUk0gQ7zr9G5A1T5IiZhVYE9u'),
+    ('admin1', '$2y$12$u1GS.JpsjLX1EYORgycLTOEr4nURrMA/ZoUpj17eXSuuAGcbCIT0C');
 
 INSERT INTO liste (titre, id_utilisateur) VALUES ('Liste 1', 1);
 INSERT INTO liste (titre, id_utilisateur) VALUES ('Liste 2', 1);

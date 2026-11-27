@@ -29,6 +29,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .site-title,
@@ -42,15 +43,86 @@ body {
     font-weight: 700;
 }
 
-.site-header nav a:hover,
-.site-header nav a:focus-visible {
+.site-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.site-navigation a:hover,
+.site-navigation a:focus-visible {
     text-decoration: underline;
+}
+
+.site-navigation form {
+    margin: 0;
+}
+
+.site-navigation button {
+    padding: 0.4rem 0.7rem;
+    border: 1px solid #fff;
+    border-radius: 0.25rem;
+    color: #fff;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
 }
 
 main.container {
     flex: 1;
     padding-top: 2rem;
     padding-bottom: 2rem;
+}
+
+.form-card {
+    max-width: 32rem;
+    padding: 1.5rem;
+    border: 1px solid #d5d9e0;
+    border-radius: 0.4rem;
+    background: #fff;
+}
+
+.form-field {
+    margin-bottom: 1rem;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 700;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #8a929e;
+    border-radius: 0.25rem;
+    font: inherit;
+}
+
+.form-card button {
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.25rem;
+    color: #fff;
+    background: #1f3864;
+    font: inherit;
+    cursor: pointer;
+}
+
+.form-errors {
+    padding: 0.75rem 1rem 0.75rem 2rem;
+    border-left: 4px solid #a12622;
+    color: #761b18;
+    background: #fff0ef;
+}
+
+.flash-message {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid #267043;
+    color: #16482a;
+    background: #eaf6ee;
 }
 
 .site-footer {
