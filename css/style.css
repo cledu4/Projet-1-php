@@ -125,6 +125,31 @@ main.container {
     background: #eaf6ee;
 }
 
+.list-grid,
+.task-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.list-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.content-card {
+    padding: 1.25rem;
+    border: 1px solid #d5d9e0;
+    border-radius: 0.4rem;
+    background: #fff;
+}
+
+.content-card h2 {
+    margin-top: 0;
+}
+
+.content-card p:last-child {
+    margin-bottom: 0;
+}
+
 .site-footer {
     padding: 0.75rem 0;
     color: #fff;
