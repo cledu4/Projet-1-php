@@ -93,7 +93,9 @@ main.container {
     font-weight: 700;
 }
 
-.form-field input {
+.form-field input,
+.form-field textarea,
+.form-field select {
     width: 100%;
     padding: 0.6rem;
     border: 1px solid #8a929e;
@@ -101,14 +103,60 @@ main.container {
     font: inherit;
 }
 
-.form-card button {
-    padding: 0.6rem 1rem;
+.form-card button,
+.button-link,
+.inline-form button {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
     border: 0;
     border-radius: 0.25rem;
     color: #fff;
     background: #1f3864;
     font: inherit;
+    text-decoration: none;
     cursor: pointer;
+}
+
+.button-secondary {
+    background: #4a5568;
+}
+
+.button-danger,
+.inline-form .button-danger {
+    background: #a12622;
+}
+
+.actions-bar,
+.card-actions,
+.task-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.actions-bar {
+    margin-bottom: 1.5rem;
+}
+
+.card-actions,
+.task-actions {
+    margin-top: 1rem;
+}
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.inline-form select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #8a929e;
+    border-radius: 0.25rem;
+    font: inherit;
 }
 
 .form-errors {
@@ -123,6 +171,12 @@ main.container {
     border-left: 4px solid #267043;
     color: #16482a;
     background: #eaf6ee;
+}
+
+.flash-error {
+    border-left-color: #a12622;
+    color: #761b18;
+    background: #fff0ef;
 }
 
 .list-grid,

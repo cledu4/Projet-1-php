@@ -6,25 +6,16 @@ require_once __DIR__ . '/includes/init.php';
 exigerConnexion();
 
 $utilisateur = utilisateurConnecte();
-$listeId = filter_input(
-    INPUT_GET,
-    'id',
-    FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1]]
-);
+$listeId = lireId(INPUT_GET, 'id');
 
-if ($listeId === false || $listeId === null) {
-    http_response_code(404);
-    require __DIR__ . '/introuvable.php';
-    exit;
+if ($listeId === null) {
+    afficherIntrouvable();
 }
 
 $liste = chercherListeParIdEtUtilisateur($pdo, $listeId, $utilisateur['id']);
 
 if ($liste === null) {
-    http_response_code(404);
-    require __DIR__ . '/introuvable.php';
-    exit;
+    afficherIntrouvable();
 }
 
 $taches = obtenirTachesListe($pdo, $listeId, $utilisateur['id']);
@@ -32,7 +23,15 @@ $taches = obtenirTachesListe($pdo, $listeId, $utilisateur['id']);
 require_once __DIR__ . '/includes/header.php';
 ?>
         <h1><?= e($liste['nom']) ?></h1>
-        <p><a href="mes-listes.php">Retour à mes listes</a></p>
+        <div class="actions-bar">
+            <a href="mes-listes.php">Retour à mes listes</a>
+            <a class="button-link" href="ajouter-tache.php?liste_id=<?= (int) $liste['id'] ?>">Ajouter une tâche</a>
+            <a class="button-link button-secondary" href="renommer-liste.php?id=<?= (int) $liste['id'] ?>">Renommer la liste</a>
+            <form class="inline-form" action="supprimer-liste.php" method="post">
+                <input type="hidden" name="liste_id" value="<?= (int) $liste['id'] ?>">
+                <button class="button-danger" type="submit">Supprimer la liste</button>
+            </form>
+        </div>
 
         <?php if ($taches === []): ?>
             <p>Cette liste ne contient aucune tâche.</p>
@@ -55,6 +54,24 @@ require_once __DIR__ . '/includes/header.php';
                         <?php if ($tache['echeance'] !== null): ?>
                             <p><strong>Échéance :</strong> <?= e($tache['echeance']) ?></p>
                         <?php endif; ?>
+                        <div class="task-actions">
+                            <form class="inline-form" action="changer-statut.php" method="post">
+                                <input type="hidden" name="tache_id" value="<?= (int) $tache['id'] ?>">
+                                <label for="statut-<?= (int) $tache['id'] ?>">Statut</label>
+                                <select id="statut-<?= (int) $tache['id'] ?>" name="statut">
+                                    <?php foreach (LIBELLES_STATUTS as $cle => $libelle): ?>
+                                        <option value="<?= e($cle) ?>"<?= $tache['statut'] === $cle ? ' selected' : '' ?>>
+                                            <?= e($libelle) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit">Mettre à jour</button>
+                            </form>
+                            <form class="inline-form" action="supprimer-tache.php" method="post">
+                                <input type="hidden" name="tache_id" value="<?= (int) $tache['id'] ?>">
+                                <button class="button-danger" type="submit">Supprimer</button>
+                            </form>
+                        </div>
                     </article>
                 <?php endforeach; ?>
             </div>

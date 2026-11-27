@@ -83,6 +83,48 @@ function chercherListeParIdEtUtilisateur(PDO $pdo, int $listeId, int $utilisateu
     return $liste === false ? null : $liste;
 }
 
+function ajouterListe(PDO $pdo, string $nom, int $utilisateurId): int
+{
+    $requete = $pdo->prepare(
+        'INSERT INTO liste (nom, utilisateur_id)
+        VALUES (:nom, :utilisateur_id)'
+    );
+    $requete->execute([
+        'nom' => $nom,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+
+    return (int) $pdo->lastInsertId();
+}
+
+function renommerListe(PDO $pdo, int $listeId, int $utilisateurId, string $nom): void
+{
+    $requete = $pdo->prepare(
+        'UPDATE liste
+        SET nom = :nom
+        WHERE id = :liste_id AND utilisateur_id = :utilisateur_id'
+    );
+    $requete->execute([
+        'nom' => $nom,
+        'liste_id' => $listeId,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+}
+
+function supprimerListe(PDO $pdo, int $listeId, int $utilisateurId): bool
+{
+    $requete = $pdo->prepare(
+        'DELETE FROM liste
+        WHERE id = :liste_id AND utilisateur_id = :utilisateur_id'
+    );
+    $requete->execute([
+        'liste_id' => $listeId,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+
+    return $requete->rowCount() > 0;
+}
+
 function obtenirTachesListe(PDO $pdo, int $listeId, int $utilisateurId): array
 {
     $requete = $pdo->prepare(
@@ -98,6 +140,76 @@ function obtenirTachesListe(PDO $pdo, int $listeId, int $utilisateurId): array
     ]);
 
     return $requete->fetchAll();
+}
+
+function chercherTacheParIdEtUtilisateur(PDO $pdo, int $tacheId, int $utilisateurId): ?array
+{
+    $requete = $pdo->prepare(
+        'SELECT t.id, t.liste_id, t.titre, t.description, t.priorite, t.statut, t.echeance
+        FROM tache AS t
+        INNER JOIN liste AS l ON l.id = t.liste_id
+        WHERE t.id = :tache_id AND l.utilisateur_id = :utilisateur_id'
+    );
+    $requete->execute([
+        'tache_id' => $tacheId,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+    $tache = $requete->fetch();
+
+    return $tache === false ? null : $tache;
+}
+
+function ajouterTache(
+    PDO $pdo,
+    int $listeId,
+    string $titre,
+    ?string $description,
+    string $priorite,
+    ?string $echeance
+): void {
+    $requete = $pdo->prepare(
+        'INSERT INTO tache (liste_id, titre, description, priorite, statut, echeance)
+        VALUES (:liste_id, :titre, :description, :priorite, :statut, :echeance)'
+    );
+    $requete->execute([
+        'liste_id' => $listeId,
+        'titre' => $titre,
+        'description' => $description,
+        'priorite' => $priorite,
+        'statut' => 'a_faire',
+        'echeance' => $echeance,
+    ]);
+}
+
+function changerStatutTache(PDO $pdo, int $tacheId, int $utilisateurId, string $statut): void
+{
+    $requete = $pdo->prepare(
+        'UPDATE tache AS t
+        INNER JOIN liste AS l ON l.id = t.liste_id
+        SET t.statut = :statut
+        WHERE t.id = :tache_id AND l.utilisateur_id = :utilisateur_id'
+    );
+    $requete->execute([
+        'statut' => $statut,
+        'tache_id' => $tacheId,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+}
+
+function supprimerTache(PDO $pdo, int $tacheId, int $utilisateurId): bool
+{
+    $requete = $pdo->prepare(
+        'DELETE t
+        FROM tache AS t
+        INNER JOIN liste AS l ON l.id = t.liste_id
+        WHERE t.id = :tache_id AND l.utilisateur_id = :utilisateur_id'
+    );
+    $requete->execute([
+        'tache_id' => $tacheId,
+        'utilisateur_id' => $utilisateurId,
+    ]);
+
+    return $requete->rowCount() > 0;
 }
 
 function utilisateurConnecte(): ?array
@@ -120,6 +232,12 @@ function utilisateurConnecte(): ?array
     ];
 }
 
+function rediriger(string $url): never
+{
+    header('Location: ' . $url);
+    exit;
+}
+
 function exigerConnexion(): void
 {
     if (utilisateurConnecte() !== null) {
@@ -127,13 +245,56 @@ function exigerConnexion(): void
     }
 
     ajouterMessage('Connectez-vous pour accéder à cette page.');
-    header('Location: connexion.php');
+    rediriger('connexion.php');
+}
+
+function exigerMethodePost(string $redirection = 'mes-listes.php'): void
+{
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        return;
+    }
+
+    ajouterMessage('Action non autorisée.', 'erreur');
+    rediriger($redirection);
+}
+
+function lireId(int $source, string $nom): ?int
+{
+    $id = filter_input(
+        $source,
+        $nom,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    return is_int($id) ? $id : null;
+}
+
+function longueurTexte(string $texte): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($texte, 'UTF-8') : strlen($texte);
+}
+
+function estDateValide(string $date): bool
+{
+    $objetDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+    return $objetDate !== false && $objetDate->format('Y-m-d') === $date;
+}
+
+function afficherIntrouvable(): never
+{
+    http_response_code(404);
+    require __DIR__ . '/../introuvable.php';
     exit;
 }
 
-function ajouterMessage(string $message): void
+function ajouterMessage(string $message, string $type = 'succes'): void
 {
-    $_SESSION['message_flash'] = $message;
+    $_SESSION['message_flash'] = [
+        'texte' => $message,
+        'type' => $type === 'erreur' ? 'erreur' : 'succes',
+    ];
 }
 
 function afficherMessage(): void
@@ -141,10 +302,19 @@ function afficherMessage(): void
     $message = $_SESSION['message_flash'] ?? null;
     unset($_SESSION['message_flash']);
 
-    if (!is_string($message)) {
+    if (is_string($message)) {
+        $texte = $message;
+        $type = 'succes';
+    } elseif (is_array($message) && isset($message['texte']) && is_string($message['texte'])) {
+        $texte = $message['texte'];
+        $type = ($message['type'] ?? 'succes') === 'erreur' ? 'erreur' : 'succes';
+    } else {
         return;
     }
+
+    $classe = $type === 'erreur' ? 'flash-message flash-error' : 'flash-message';
+    $role = $type === 'erreur' ? 'alert' : 'status';
     ?>
-    <p class="flash-message" role="status"><?= e($message) ?></p>
+    <p class="<?= $classe ?>" role="<?= $role ?>"><?= e($texte) ?></p>
     <?php
 }
