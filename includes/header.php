@@ -1,4 +1,7 @@
-<?php $utilisateur = utilisateurConnecte(); ?>
+<?php
+declare(strict_types=1);
+$utilisateur = utilisateurConnecte();
+?>
 <!doctype html>
 <html lang="fr">
 <head>

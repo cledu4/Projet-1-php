@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/includes/init.php';
 http_response_code(404);
 $utilisateur = utilisateurConnecte();
@@ -7,7 +9,7 @@ $utilisateur = utilisateurConnecte();
 require_once __DIR__ . '/includes/header.php';
 ?>
         <h1>Page introuvable</h1>
-        <p>Cette liste n’existe pas ou ne vous appartient pas.</p>
+        <p>La page demandée est introuvable.</p>
         <?php if ($utilisateur !== null): ?>
             <p><a href="mes-listes.php">Retour à mes listes</a></p>
         <?php else: ?>

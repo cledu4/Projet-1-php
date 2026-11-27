@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 const LIBELLES_STATUTS = [
     'a_faire' => 'À faire',
     'en_cours' => 'En cours',
