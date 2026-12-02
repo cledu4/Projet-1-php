@@ -14,6 +14,12 @@ const LIBELLES_PRIORITES = [
     'haute' => 'Haute',
 ];
 
+const LIBELLES_TRIS = [
+    'creation' => 'Création (plus récentes d’abord)',
+    'echeance' => 'Échéance (plus proches d’abord)',
+    'titre' => 'Titre (A à Z)',
+];
+
 function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -140,6 +146,29 @@ function obtenirTachesListe(PDO $pdo, int $listeId, int $utilisateurId): array
     ]);
 
     return $requete->fetchAll();
+}
+
+function filtrerEtTrierTaches(array $taches, string $statut, string $priorite, string $recherche, string $tri): array
+{
+    $minuscules = function_exists('mb_strtolower') ? 'mb_strtolower' : 'strtolower';
+    $mot = $minuscules($recherche);
+    $resultat = array_filter($taches, static function (array $tache) use ($statut, $priorite, $mot, $minuscules): bool {
+        return ($statut === '' || $tache['statut'] === $statut)
+            && ($priorite === '' || $tache['priorite'] === $priorite)
+            && ($mot === '' || str_contains($minuscules($tache['titre']), $mot));
+    });
+
+    $alphabet = $tri === 'titre' && class_exists(Collator::class) ? new Collator('fr_FR') : null;
+    usort($resultat, static function (array $a, array $b) use ($tri, $alphabet): int {
+        return match ($tri) {
+            'titre' => $alphabet?->compare($a['titre'], $b['titre']) ?? strnatcasecmp($a['titre'], $b['titre']),
+            'echeance' => (($a['echeance'] === null) <=> ($b['echeance'] === null))
+                ?: ($a['echeance'] <=> $b['echeance']),
+            default => $b['date_creation'] <=> $a['date_creation'],
+        };
+    });
+
+    return $resultat;
 }
 
 function chercherTacheParIdEtUtilisateur(PDO $pdo, int $tacheId, int $utilisateurId): ?array

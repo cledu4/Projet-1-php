@@ -87,6 +87,23 @@ main.container {
     margin-bottom: 1rem;
 }
 
+.filtres-taches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    max-width: none;
+    margin-bottom: 1rem;
+}
+
+.filtres-taches .form-field,
+.filtres-taches .actions-bar {
+    margin: 0;
+}
+
+.filtres-taches .actions-bar {
+    grid-column: 1 / -1;
+}
+
 .form-field label {
     display: block;
     margin-bottom: 0.35rem;
