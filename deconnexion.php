@@ -16,7 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-unset($_SESSION['utilisateur']);
+verifierJetonFormulaire();
+unset($_SESSION['utilisateur'], $_SESSION['jeton_formulaire']);
 session_regenerate_id(true);
 ajouterMessage('Vous êtes déconnecté.');
 

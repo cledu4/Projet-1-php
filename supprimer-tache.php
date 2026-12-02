@@ -10,15 +10,13 @@ $utilisateur = utilisateurConnecte();
 $tacheId = lireId(INPUT_POST, 'tache_id');
 
 if ($tacheId === null) {
-    ajouterMessage('Opération refusée : tâche invalide.', 'erreur');
-    rediriger('mes-listes.php');
+    afficherIntrouvable();
 }
 
 $tache = chercherTacheParIdEtUtilisateur($pdo, $tacheId, $utilisateur['id']);
 
 if ($tache === null) {
-    ajouterMessage('Opération refusée : tâche introuvable.', 'erreur');
-    rediriger('mes-listes.php');
+    afficherIntrouvable();
 }
 
 $listeId = (int) $tache['liste_id'];
@@ -27,7 +25,7 @@ try {
     if (supprimerTache($pdo, $tacheId, $utilisateur['id'])) {
         ajouterMessage('Tâche supprimée.');
     } else {
-        ajouterMessage('Opération refusée : tâche introuvable.', 'erreur');
+        afficherIntrouvable();
     }
 } catch (PDOException $exception) {
     error_log('Suppression de tâche impossible : ' . $exception->getMessage());

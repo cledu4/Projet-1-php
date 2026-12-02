@@ -38,6 +38,7 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="card-actions">
                             <a class="button-link button-secondary" href="renommer-liste.php?id=<?= (int) $liste['id'] ?>">Renommer</a>
                             <form class="inline-form" action="supprimer-liste.php" method="post">
+                                <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
                                 <input type="hidden" name="liste_id" value="<?= (int) $liste['id'] ?>">
                                 <button class="button-danger" type="submit">Supprimer</button>
                             </form>

@@ -27,6 +27,7 @@ $priorite = 'normale';
 $echeance = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierJetonFormulaire();
     $titreSaisi = $_POST['titre'] ?? '';
     $descriptionSaisie = $_POST['description'] ?? '';
     $prioriteSaisie = $_POST['priorite'] ?? '';
@@ -91,6 +92,7 @@ require_once __DIR__ . '/includes/header.php';
             </ul>
         <?php endif; ?>
         <form class="form-card" action="ajouter-tache.php?liste_id=<?= (int) $liste['id'] ?>" method="post">
+            <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
             <input type="hidden" name="liste_id" value="<?= (int) $liste['id'] ?>">
             <div class="form-field">
                 <label for="titre">Titre</label>

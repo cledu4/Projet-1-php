@@ -20,6 +20,7 @@ $utilisateur = utilisateurConnecte();
                     <a href="mes-listes.php">Mes listes</a>
                     <span>Connecté : <?= e($utilisateur['identifiant']) ?></span>
                     <form action="deconnexion.php" method="post">
+                        <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
                         <button type="submit">Déconnexion</button>
                     </form>
                 <?php else: ?>

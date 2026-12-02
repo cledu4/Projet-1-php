@@ -38,6 +38,7 @@ require_once __DIR__ . '/includes/header.php';
             <a class="button-link" href="ajouter-tache.php?liste_id=<?= (int) $liste['id'] ?>">Ajouter une tâche</a>
             <a class="button-link button-secondary" href="renommer-liste.php?id=<?= (int) $liste['id'] ?>">Renommer la liste</a>
             <form class="inline-form" action="supprimer-liste.php" method="post">
+                <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
                 <input type="hidden" name="liste_id" value="<?= (int) $liste['id'] ?>">
                 <button class="button-danger" type="submit">Supprimer la liste</button>
             </form>
@@ -106,6 +107,7 @@ require_once __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                         <div class="task-actions">
                             <form class="inline-form" action="changer-statut.php" method="post">
+                                <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
                                 <input type="hidden" name="tache_id" value="<?= (int) $tache['id'] ?>">
                                 <label for="statut-<?= (int) $tache['id'] ?>">Statut</label>
                                 <select id="statut-<?= (int) $tache['id'] ?>" name="statut">
@@ -118,6 +120,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <button type="submit">Mettre à jour</button>
                             </form>
                             <form class="inline-form" action="supprimer-tache.php" method="post">
+                                <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
                                 <input type="hidden" name="tache_id" value="<?= (int) $tache['id'] ?>">
                                 <button class="button-danger" type="submit">Supprimer</button>
                             </form>

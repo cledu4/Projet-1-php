@@ -10,6 +10,7 @@ $identifiantSaisi = $_POST['identifiant'] ?? '';
 $motDePasseSaisi = $_POST['mot_de_passe'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierJetonFormulaire();
     if (is_string($identifiantSaisi)) {
         $identifiant = trim($identifiantSaisi);
     }
@@ -19,13 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         if ($identifiant === '') {
             $erreurs[] = 'L’identifiant est obligatoire.';
-        } elseif (strlen($identifiant) > 50) {
+        } elseif (longueurTexte($identifiant) > 50) {
             $erreurs[] = 'L’identifiant ne doit pas dépasser 50 caractères.';
         }
 
         if ($motDePasseSaisi === '') {
             $erreurs[] = 'Le mot de passe est obligatoire.';
-        } elseif (strlen($motDePasseSaisi) < 8) {
+        } elseif (longueurTexte($motDePasseSaisi) < 8) {
             $erreurs[] = 'Le mot de passe doit comporter au moins 8 caractères.';
         }
     }
@@ -64,6 +65,7 @@ require_once __DIR__ . '/includes/header.php';
             </ul>
         <?php endif; ?>
         <form class="form-card" action="inscription.php" method="post">
+            <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
             <div class="form-field">
                 <label for="identifiant">Identifiant</label>
                 <input

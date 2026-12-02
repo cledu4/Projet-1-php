@@ -1,15 +1,24 @@
 # ToDo List
 
-Application web de gestion de tâches réalisée en PHP avec une base de données MySQL. Les utilisateurs peuvent créer un compte, se connecter et accéder à leur espace personnel.
+Application PHP et MySQL de gestion de tâches. Chaque compte possède ses listes et dispose d’un tableau de bord avec le nombre de tâches par statut et ses cinq premières échéances.
 
 ## Installation
 
-1. Installer et démarrer WampServer (ou un environnement compatible avec PHP et MySQL).
-2. Placer ou cloner le projet dans le dossier web, par exemple `C:\wamp64\www\Projet 1 php`.
-3. Vérifier les paramètres `$host`, `$dbname`, `$username` et `$password` dans `includes/connexion-bdd.php`. Adaptez l'utilisateur et le mot de passe à votre installation MySQL.
-4. Pour une première installation, ouvrir phpMyAdmin et importer `sql.sql`. Le script crée la base `sqlbase`, ses tables et les données de départ. Si la base précédente existe déjà, ne réimportez pas ce script.
-5. Pour une base d’une étape précédente, lancez les migrations dans l’ordre depuis la racine du projet : `php migrations/etape-2.php`, puis `php migrations/etape-3.php`. Elles conservent les comptes, listes et tâches existants.
-6. Ouvrir le projet dans le navigateur, par exemple : `http://localhost/Projet%201%20php/`.
+1. Installer Git et WampServer avec PHP 8.2 ou plus, l’extension `pdo_mysql` et MySQL. Démarrer Apache et MySQL.
+2. Ouvrir PowerShell et cloner le projet dans le dossier web de WampServer.
+
+   ```powershell
+   cd C:\wamp64\www
+   git clone https://github.com/cledu4/Projet-1-php.git "Projet 1 php"
+   ```
+
+3. Dans phpMyAdmin, sélectionner le serveur MySQL. Sur une installation neuve, utiliser l’onglet **Importer** pour ouvrir le fichier `sql.sql` du projet. Le compte MySQL utilisé pour l’import doit pouvoir créer la base `sqlbase` et ses trois tables.
+4. Dans `includes/connexion-bdd.php`, régler l’hôte, le nom de la base, l’utilisateur et le mot de passe de la connexion PHP selon votre installation locale.
+5. Ouvrir [l’accueil local](http://localhost/Projet%201%20php/), choisir **Connexion** et utiliser un compte de test ci-dessous. Sur la base neuve, le compte `admin` voit deux listes. La rubrique **Prochaines échéances** affiche cinq tâches.
+
+### Mise à jour d’une ancienne base
+
+Si le projet utilise déjà des données d’une étape précédente, faire une sauvegarde et conserver la base existante. Depuis le dossier du projet, exécuter `php migrations/etape-2.php`, puis `php migrations/etape-3.php` avec le PHP de WampServer. L’import de `sql.sql` est réservé à une installation neuve.
 
 ## Comptes de test
 

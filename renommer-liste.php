@@ -24,6 +24,7 @@ $erreurs = [];
 $nom = $liste['nom'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierJetonFormulaire();
     $nomSaisi = $_POST['nom'] ?? '';
 
     if (!is_string($nomSaisi)) {
@@ -62,6 +63,7 @@ require_once __DIR__ . '/includes/header.php';
             </ul>
         <?php endif; ?>
         <form class="form-card" action="renommer-liste.php?id=<?= (int) $liste['id'] ?>" method="post">
+            <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
             <input type="hidden" name="liste_id" value="<?= (int) $liste['id'] ?>">
             <div class="form-field">
                 <label for="nom">Nouveau nom</label>

@@ -8,6 +8,7 @@ $erreur = '';
 $identifiant = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierJetonFormulaire();
     $identifiantSaisi = $_POST['identifiant'] ?? '';
     $motDePasse = $_POST['mot_de_passe'] ?? '';
     $identifiant = is_string($identifiantSaisi) ? trim($identifiantSaisi) : '';
@@ -20,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($utilisateur !== null && password_verify($motDePasse, $utilisateur['mdp_hash'])) {
                 session_regenerate_id(true);
+                unset($_SESSION['jeton_formulaire']);
                 $_SESSION['utilisateur'] = [
                     'id' => (int) $utilisateur['id'],
                     'identifiant' => $utilisateur['identifiant'],
@@ -45,6 +47,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="form-errors" role="alert"><?= e($erreur) ?></p>
         <?php endif; ?>
         <form class="form-card" action="connexion.php" method="post">
+            <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
             <div class="form-field">
                 <label for="identifiant">Identifiant</label>
                 <input

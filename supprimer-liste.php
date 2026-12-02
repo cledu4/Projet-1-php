@@ -10,15 +10,14 @@ $utilisateur = utilisateurConnecte();
 $listeId = lireId(INPUT_POST, 'liste_id');
 
 if ($listeId === null) {
-    ajouterMessage('Opération refusée : liste invalide.', 'erreur');
-    rediriger('mes-listes.php');
+    afficherIntrouvable();
 }
 
 try {
     if (supprimerListe($pdo, $listeId, $utilisateur['id'])) {
         ajouterMessage('Liste supprimée.');
     } else {
-        ajouterMessage('Opération refusée : liste introuvable.', 'erreur');
+        afficherIntrouvable();
     }
 } catch (PDOException $exception) {
     error_log('Suppression de liste impossible : ' . $exception->getMessage());

@@ -10,6 +10,7 @@ $erreurs = [];
 $nom = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierJetonFormulaire();
     $nomSaisi = $_POST['nom'] ?? '';
 
     if (!is_string($nomSaisi)) {
@@ -48,6 +49,7 @@ require_once __DIR__ . '/includes/header.php';
             </ul>
         <?php endif; ?>
         <form class="form-card" action="creer-liste.php" method="post">
+            <input type="hidden" name="jeton_formulaire" value="<?= e(jetonFormulaire()) ?>">
             <div class="form-field">
                 <label for="nom">Nom de la liste</label>
                 <input

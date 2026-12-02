@@ -11,15 +11,13 @@ $tacheId = lireId(INPUT_POST, 'tache_id');
 $statut = $_POST['statut'] ?? '';
 
 if ($tacheId === null) {
-    ajouterMessage('Opération refusée : tâche invalide.', 'erreur');
-    rediriger('mes-listes.php');
+    afficherIntrouvable();
 }
 
 $tache = chercherTacheParIdEtUtilisateur($pdo, $tacheId, $utilisateur['id']);
 
 if ($tache === null) {
-    ajouterMessage('Opération refusée : tâche introuvable.', 'erreur');
-    rediriger('mes-listes.php');
+    afficherIntrouvable();
 }
 
 $listeId = (int) $tache['liste_id'];

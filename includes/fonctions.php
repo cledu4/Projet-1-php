@@ -318,6 +318,7 @@ function exigerConnexion(): void
 function exigerMethodePost(string $redirection = 'mes-listes.php'): void
 {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verifierJetonFormulaire();
         return;
     }
 
@@ -339,7 +340,26 @@ function lireId(int $source, string $nom): ?int
 
 function longueurTexte(string $texte): int
 {
-    return function_exists('mb_strlen') ? mb_strlen($texte, 'UTF-8') : strlen($texte);
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($texte, 'UTF-8');
+    }
+
+    $longueur = preg_match_all('/./us', $texte);
+    return $longueur === false ? strlen($texte) : $longueur;
+}
+
+function jetonFormulaire(): string
+{
+    return $_SESSION['jeton_formulaire'] ??= bin2hex(random_bytes(32));
+}
+
+function verifierJetonFormulaire(): void
+{
+    $jeton = $_POST['jeton_formulaire'] ?? null;
+    if (!is_string($jeton) || !hash_equals(jetonFormulaire(), $jeton)) {
+        http_response_code(403);
+        exit('Ce formulaire a expiré. Rechargez la page du formulaire puis réessayez.');
+    }
 }
 
 function estDateValide(string $date): bool
