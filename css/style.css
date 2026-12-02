@@ -217,6 +217,33 @@ main.container {
     margin-top: 0;
 }
 
+.totaux-statuts dd {
+    margin: 0;
+    color: #1f3864;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.prochaines-echeances {
+    padding: 0;
+    border: 1px solid #d5d9e0;
+    border-radius: 0.4rem;
+    background: #fff;
+    list-style: none;
+}
+
+.prochaines-echeances li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.prochaines-echeances li + li {
+    border-top: 1px solid #d5d9e0;
+}
+
 .content-card p:last-child {
     margin-bottom: 0;
 }

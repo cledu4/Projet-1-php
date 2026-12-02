@@ -50,6 +50,44 @@ function ajouterUtilisateur(PDO $pdo, string $identifiant, string $mdpHash): voi
     ]);
 }
 
+function compterListesUtilisateur(PDO $pdo, int $utilisateurId): int
+{
+    $requete = $pdo->prepare('SELECT COUNT(*) FROM liste WHERE utilisateur_id = :utilisateur_id');
+    $requete->execute(['utilisateur_id' => $utilisateurId]);
+
+    return (int) $requete->fetchColumn();
+}
+
+function compterTachesParStatut(PDO $pdo, int $utilisateurId): array
+{
+    $requete = $pdo->prepare(
+        'SELECT t.statut, COUNT(*) AS nombre
+        FROM tache AS t
+        INNER JOIN liste AS l ON l.id = t.liste_id
+        WHERE l.utilisateur_id = :utilisateur_id
+        GROUP BY t.statut'
+    );
+    $requete->execute(['utilisateur_id' => $utilisateurId]);
+
+    return $requete->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+function obtenirProchainesTaches(PDO $pdo, int $utilisateurId): array
+{
+    $requete = $pdo->prepare(
+        'SELECT t.titre, t.echeance, l.id AS liste_id, l.nom AS nom_liste
+        FROM tache AS t
+        INNER JOIN liste AS l ON l.id = t.liste_id
+        WHERE l.utilisateur_id = :utilisateur_id
+            AND t.statut <> :statut_termine AND t.echeance IS NOT NULL
+        ORDER BY t.echeance ASC, t.id ASC
+        LIMIT 5'
+    );
+    $requete->execute(['utilisateur_id' => $utilisateurId, 'statut_termine' => 'terminee']);
+
+    return $requete->fetchAll();
+}
+
 function obtenirListesUtilisateur(PDO $pdo, int $utilisateurId): array
 {
     $requete = $pdo->prepare(
